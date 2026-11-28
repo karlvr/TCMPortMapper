@@ -533,10 +533,11 @@ static void readData (
    const void *aData,
    void *anInfo
 ) {
-    NSData *data = (NSData *)CFBridgingRelease(aData);
-    TCMNATPMPPortMapper *natpmpMapper = (TCMNATPMPPortMapper *)CFBridgingRelease(anInfo);
+    // The socket owns all of these objects, so the casts must not transfer ownership.
+    NSData *data = (__bridge NSData *)aData;
+    TCMNATPMPPortMapper *natpmpMapper = (__bridge TCMNATPMPPortMapper *)anInfo;
     if ([data length]==12) {
-        NSString *senderAddressAndPort = [NSString stringWithAddressData:(NSData *)CFBridgingRelease(anAddress)];
+        NSString *senderAddressAndPort = [NSString stringWithAddressData:(__bridge NSData *)anAddress];
         NSString *senderAddress = [[senderAddressAndPort componentsSeparatedByString:@":"] objectAtIndex:0];
         // add UDP listener for public ip update packets
         //    0                   1                   2                   3
