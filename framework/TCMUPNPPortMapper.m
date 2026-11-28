@@ -164,9 +164,13 @@ NSString * const TCMUPNPPortMapperDidEndWorkingNotification   =@"TCMUPNPPortMapp
                     Boolean success = 0;
                     const char *name = [[descURL host] UTF8String];
                     
-                    SCNetworkReachabilityRef target = SCNetworkReachabilityCreateWithName(NULL, name);
-                    success = SCNetworkReachabilityGetFlags(target, &status);
-                    CFRelease(target);
+                    // A device can send a location that has no host name. SCNetworkReachabilityCreateWithName
+                    // then returns NULL, and the device is not usable.
+                    SCNetworkReachabilityRef target = name ? SCNetworkReachabilityCreateWithName(NULL, name) : NULL;
+                    if (target) {
+                        success = SCNetworkReachabilityGetFlags(target, &status);
+                        CFRelease(target);
+                    }
                     
 #ifndef NDEBUG
                     NSLog(@"UPnP: %@ %c%c%c%c%c%c%c host:%s st:%s",
